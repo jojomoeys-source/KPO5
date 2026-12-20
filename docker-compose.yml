@@ -1,0 +1,48 @@
+name: vyshmarket
+
+services:
+  gateway:
+    build: .
+    command: ["gateway"]
+    environment:
+      ORDERS_URL: http://orders:8081
+      PAYMENTS_URL: http://payments:8082
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - orders
+      - payments
+
+  orders:
+    build: .
+    command: ["orders"]
+    environment:
+      DB_PATH: /data/orders.db
+      NATS_URL: nats://nats:4222
+    volumes:
+      - orders-data:/data
+    depends_on:
+      - nats
+
+  payments:
+    build: .
+    command: ["payments"]
+    environment:
+      DB_PATH: /data/payments.db
+      NATS_URL: nats://nats:4222
+    volumes:
+      - payments-data:/data
+    depends_on:
+      - nats
+
+  nats:
+    image: nats:2.11.8-alpine
+    command: ["-c", "/etc/nats/vyshmarket.conf"]
+    volumes:
+      - ./nats.conf:/etc/nats/vyshmarket.conf:ro
+      - nats-data:/data
+
+volumes:
+  orders-data:
+  payments-data:
+  nats-data:

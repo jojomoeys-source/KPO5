@@ -1,0 +1,5 @@
+.git
+data
+*.db*
+vyshmarket
+.DS_Store
